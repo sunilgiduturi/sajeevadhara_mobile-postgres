@@ -180,7 +180,7 @@ class SettingsPage extends StatelessWidget {
                         builder: (context) => AlertDialog(
                           title: Text("Privacy Policy"),
                           content: Text(
-                            "Sajeevadhara fetches song data from our Supabase server to provide lyrics and search features. No personal data is collected or stored beyond local favorites and recent songs, which are saved on your device via SharedPreferences. We respect your privacy and ensure data is only used to enhance your experience.",
+                            "Sajeevadhara fetches song data from our Google Cloud server to provide lyrics and search features. No personal data is collected or stored beyond local favorites and recent songs, which are saved on your device via SharedPreferences. We respect your privacy and ensure data is only used to enhance your experience.",
                           ),
                           actions: [
                             TextButton(

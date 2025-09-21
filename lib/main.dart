@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:provider/provider.dart';
 import 'search_page.dart';
 import 'favorites_page.dart';
@@ -14,12 +13,8 @@ import 'package:lottie/lottie.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  const supabaseUrl = String.fromEnvironment('SUPABASE_URL', defaultValue: 'https://uipafwzfoozqzpsmvmpp.supabase.co');
-  const supabaseKey = String.fromEnvironment('SUPABASE_KEY', defaultValue: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVpcGFmd3pmb296cXpwc212bXBwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDAxMjg3MjMsImV4cCI6MjA1NTcwNDcyM30.B8LvAzip7EukufO_uup75eSTdnCrwrn05Lux7wvWY78');
-  await Supabase.initialize(
-    url: supabaseUrl,
-    anonKey: supabaseKey,
-  );
+  
+  // Remove Supabase initialization
   runApp(MyApp());
 }
 
@@ -63,33 +58,37 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver, SingleTicker
   Future<void> _initializeAndSync() async {
     debugPrint('Initializing and syncing...');
     try {
-      setState(() => _syncProgress = 0.1); // 10% - Starting
+      setState(() => _syncProgress = 0.1);
+      
       await DatabaseHelper.instance.database;
-      setState(() => _syncProgress = 0.3); // 30% - Database ready
-      await DatabaseHelper.instance.syncWithSupabase(
+      setState(() => _syncProgress = 0.3);
+      
+      await DatabaseHelper.instance.syncWithPostgresAPI(
         onProgress: (progress) {
-          setState(() => _syncProgress = 0.3 + (progress * 0.6)); // 30%-90%
+          setState(() => _syncProgress = 0.3 + (progress * 0.6));
         },
       );
-      setState(() => _syncProgress = 0.9); // 90% - Sync complete
+      
+      setState(() => _syncProgress = 0.9);
+      
       final songs = await DatabaseHelper.instance.getAllSongs();
       setState(() => {
-            _songs = songs,
-            _syncProgress = 1.0, // 100% - Done
-          });
+        _songs = songs,
+        _syncProgress = 1.0,
+      });
+      
       debugPrint('Sync complete with ${songs.length} songs');
     } catch (e) {
       setState(() => {
-            _songs = [],
-            _syncProgress = 1.0, // 100% - Failed but complete
-          });
+        _songs = [],
+        _syncProgress = 1.0,
+      });
       debugPrint('Sync failed: $e');
     }
 
-    // Ensure splash screen shows for at least 3 seconds, then switch instantly
     await Future.delayed(const Duration(seconds: 4) - const Duration(seconds: 2));
     if (mounted) {
-      setState(() => _isSplashVisible = false); // No fade-out, instant switch
+      setState(() => _isSplashVisible = false);
     }
   }
 
@@ -127,7 +126,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver, SingleTicker
               ),
             ),
             home: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 1200), // Fade-in for SearchPage
+              duration: const Duration(milliseconds: 1200),
               transitionBuilder: (child, animation) {
                 return FadeTransition(opacity: animation, child: child);
               },

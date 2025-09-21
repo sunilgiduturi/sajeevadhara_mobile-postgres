@@ -11,6 +11,7 @@ class SearchProvider extends ChangeNotifier {
   List<Song> filteredSongs = [];
   List<Song> favoriteSongs = [];
   List<Song> recentSongs = [];
+
   final DatabaseHelper _dbHelper = DatabaseHelper.instance;
   Timer? _debounceTimer;
   bool _isSyncing = false;
@@ -18,7 +19,7 @@ class SearchProvider extends ChangeNotifier {
 
   SearchProvider(this.allSongs) {
     filteredSongs = allSongs;
-    _oldSongs = List.from(allSongs);
+    _oldSongs = List<Song>.from(allSongs);
     _loadFavorites();
     _loadRecentSongs();
     _checkConnectivityAndSync();
@@ -44,8 +45,7 @@ class SearchProvider extends ChangeNotifier {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       List<String>? savedFavorites = prefs.getStringList('favorites');
       if (savedFavorites != null) {
-        favoriteSongs =
-            allSongs.where((song) => savedFavorites.contains(song.songNumber.toString())).toList();
+        favoriteSongs = allSongs.where((song) => savedFavorites.contains(song.songNumber.toString())).toList();
         notifyListeners();
       }
     } catch (e) {
@@ -72,8 +72,7 @@ class SearchProvider extends ChangeNotifier {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       List<String>? recentList = prefs.getStringList('recent');
       if (recentList != null) {
-        recentSongs =
-            allSongs.where((song) => recentList.contains(song.songNumber.toString())).toList();
+        recentSongs = allSongs.where((song) => recentList.contains(song.songNumber.toString())).toList();
         notifyListeners();
       }
     } catch (e) {
@@ -90,7 +89,6 @@ class SearchProvider extends ChangeNotifier {
     }
 
     recentList.insert(0, song.songNumber.toString());
-
     if (recentList.length > 10) {
       recentList.removeLast();
     }
@@ -117,14 +115,17 @@ class SearchProvider extends ChangeNotifier {
 
   Future<void> _syncIfNotSyncing() async {
     if (_isSyncing) return;
+
     _isSyncing = true;
     try {
-      _oldSongs = List.from(allSongs);
-      await _dbHelper.syncWithSupabase();
+      _oldSongs = List<Song>.from(allSongs);
+      await _dbHelper.syncWithPostgresAPI();
+
       final updatedSongs = await _dbHelper.getAllSongs();
       allSongs.clear();
       allSongs.addAll(updatedSongs);
-      filteredSongs = allSongs; // Reset filteredSongs after sync
+      filteredSongs = allSongs;
+
       await _loadFavorites();
       await _loadRecentSongs();
       notifyListeners();
